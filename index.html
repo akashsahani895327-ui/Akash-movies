@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Akash Movies</title>
+<style>
+:root{--gold:#d8b35d;--bg:#101010;--panel:#1b1b1b;--muted:#bdb6a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3e9;font:16px/1.5 system-ui,Arial}
+header{padding:24px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid #3b3323;background:#141414}
+.brand{color:var(--gold);font-size:clamp(25px,5vw,36px);font-weight:850;letter-spacing:2px}
+.tag{color:var(--muted);font-size:12px;letter-spacing:2px}
+main{max-width:1100px;margin:auto;padding:22px 18px 50px}
+.hero{padding:26px;border:1px solid #594824;border-radius:18px;background:linear-gradient(120deg,#292114,#151515)}
+h1,h2{margin:0 0 10px}.hero h1{color:var(--gold);font-size:clamp(25px,5vw,40px)}
+p{color:var(--muted)}input{width:100%;padding:13px 15px;border-radius:10px;border:1px solid #55482d;background:#191919;color:white;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid #383126;border-radius:14px;padding:15px}
+.poster{height:125px;border-radius:10px;background:linear-gradient(135deg,#44351b,#171717);display:grid;place-items:center;color:var(--gold);font-size:42px}
+.card h3{margin:12px 0 4px}.meta{font-size:12px;color:var(--gold)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+a.btn,button{display:inline-block;border:0;border-radius:9px;padding:10px 13px;text-decoration:none;font-weight:700;cursor:pointer}
+.watch{background:var(--gold);color:#17130a}.download{border:1px solid var(--gold)!important;color:var(--gold);background:transparent}
+.note{font-size:13px;border-left:3px solid var(--gold);padding:10px 13px;background:#1a1813;border-radius:5px}
+footer{text-align:center;color:#8e887c;padding:25px;font-size:12px}
+dialog{width:min(850px,94vw);background:#151515;color:white;border:1px solid var(--gold);border-radius:14px;padding:18px}
+dialog video{width:100%;max-height:65vh;background:#000}dialog button{margin-top:12px;background:var(--gold)}
+</style>
+</head>
+<body>
+<header><div class="brand">AKASH MOVIES</div><div class="tag">YOUR CINEMA. YOUR WORLD.</div></header>
+<main>
+<section class="hero">
+<h1>Movies, shorts & original stories</h1>
+<p>Discover films you have permission to watch and download.</p>
+</section>
+<input id="search" type="search" placeholder="Search movies..." aria-label="Search movies">
+<p class="note">Demo catalogue only. Add videos that you own or have written distribution permission to use. Do not upload or link to pirated copies.</p>
+<h2 style="color:var(--gold);margin:24px 0 14px">Movie library</h2>
+<section class="grid" id="movies"></section>
+</main>
+<footer>© <span id="year"></span> Akash Movies · Only authorized content</footer>
+<dialog id="player"><h2 id="playingTitle"></h2><video id="video" controls playsinline></video><br><button id="close">Close player</button></dialog>
+<script>
+// Replace these examples with your own films or films you are licensed to distribute.
+// Use direct HTTPS video URLs. Add a download URL only when downloads are permitted.
+const films = [
+ {title:"My First Short Film",category:"Original short film",videoUrl:"",downloadUrl:"",description:"Add your own video link in this file."},
+ {title:"Licensed Movie Example",category:"Licensed movie",videoUrl:"",downloadUrl:"",description:"Add a video link and an authorized download link."}
+];
+const grid=document.getElementById("movies"),search=document.getElementById("search"),dialog=document.getElementById("player"),video=document.getElementById("video");
+function render(){
+ const q=search.value.toLowerCase();
+ grid.innerHTML="";
+ films.filter(f=>(f.title+" "+f.category).toLowerCase().includes(q)).forEach(f=>{
+  const card=document.createElement("article");card.className="card";
+  const poster=document.createElement("div");poster.className="poster";poster.textContent="▶";
+  const title=document.createElement("h3");title.textContent=f.title;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=f.category;
+  const desc=document.createElement("p");desc.textContent=f.description;
+  const actions=document.createElement("div");actions.className="actions";
+  if(f.videoUrl){const watch=document.createElement("button");watch.className="watch";watch.textContent="Watch";watch.onclick=()=>{document.getElementById("playingTitle").textContent=f.title;video.src=f.videoUrl;dialog.showModal();video.play().catch(()=>{});};actions.append(watch);}
+  else {const pending=document.createElement("span");pending.className="meta";pending.textContent="Video link not added yet";actions.append(pending);}
+  if(f.downloadUrl){const dl=document.createElement("a");dl.className="btn download";dl.href=f.downloadUrl;dl.textContent="Download";dl.target="_blank";dl.rel="noopener";actions.append(dl);}
+  card.append(poster,title,meta,desc,actions);grid.append(card);
+ });
+}
+search.addEventListener("input",render);
+document.getElementById("close").onclick=()=>{video.pause();video.removeAttribute("src");video.load();dialog.close();};
+document.getElementById("year").textContent=new Date().getFullYear();render();
+</script>
+</body>
+</html>
